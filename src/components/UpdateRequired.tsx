@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { APP_LOGO_URL } from '../lib/branding'
+import { APP_LOGO_URL, APP_NAME } from '../lib/branding'
 import { applyPwaUpdate, subscribePwaNeedRefresh } from '../lib/pwaUpdate'
 
 export function UpdateRequired() {
@@ -34,7 +34,7 @@ export function UpdateRequired() {
           id="update-required-desc"
           className="mt-2 text-sm text-neutral-500 dark:text-neutral-400"
         >
-          A new version of Ndod Budget is available. Reload to continue.
+          A new version of {APP_NAME} is available. Reload to continue.
         </p>
         <button
           type="button"

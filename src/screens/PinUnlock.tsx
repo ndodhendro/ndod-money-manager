@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
-import { APP_LOGO_URL } from '../lib/branding'
+import { APP_LOGO_URL, APP_NAME } from '../lib/branding'
 import {
   getHouseholdPin,
   markDeviceUnlocked,
@@ -59,11 +59,11 @@ export function PinUnlock({ onUnlocked }: PinUnlockProps) {
       >
         <img
           src={APP_LOGO_URL}
-          alt="Ndod Budget"
+          alt={APP_NAME}
           className="mx-auto h-[144px] w-[144px] object-contain"
         />
         <h1 className="mt-4 text-xl font-semibold text-neutral-50">
-          Ndod Budget
+          {APP_NAME}
         </h1>
         <p className="mt-2 text-sm text-neutral-400">
           Enter the household PIN once on this phone.

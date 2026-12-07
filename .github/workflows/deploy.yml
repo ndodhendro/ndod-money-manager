@@ -15,7 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-ndod:
+    name: Build Ndod Budget
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -32,12 +33,14 @@ jobs:
 
       - name: Build
         env:
+          VITE_APP_BRAND: ndod
+          VITE_APP_NAME: Ndod Budget
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_HOUSEHOLD_PIN: ${{ secrets.VITE_HOUSEHOLD_PIN }}
         run: |
           if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ] || [ -z "$VITE_HOUSEHOLD_PIN" ]; then
-            echo "::error::GitHub Actions secrets are empty. Set VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, and VITE_HOUSEHOLD_PIN on this repo, then rerun the deploy."
+            echo "::error::Set VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, and VITE_HOUSEHOLD_PIN on ndod-money-manager."
             exit 1
           fi
           npm run build
@@ -47,8 +50,9 @@ jobs:
         with:
           path: dist
 
-  deploy:
-    needs: build
+  deploy-ndod:
+    name: Deploy Ndod Budget
+    needs: build-ndod
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -57,3 +61,66 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  deploy-devi:
+    name: Deploy Devi Budget
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        env:
+          VITE_APP_BRAND: devi
+          VITE_APP_NAME: Devi Budget
+          VITE_APP_LOGO_URL: ./pwa-512.png
+          VITE_SUPABASE_URL: ${{ secrets.DEVI_VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.DEVI_VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_HOUSEHOLD_PIN: ${{ secrets.DEVI_VITE_HOUSEHOLD_PIN }}
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_PUBLISHABLE_KEY" ] || [ -z "$VITE_HOUSEHOLD_PIN" ]; then
+            echo "::error::Set DEVI_VITE_SUPABASE_URL, DEVI_VITE_SUPABASE_PUBLISHABLE_KEY, and DEVI_VITE_HOUSEHOLD_PIN on ndod-money-manager."
+            exit 1
+          fi
+          npm run build
+
+      - name: Publish Devi Budget Pages
+        env:
+          TOKEN: ${{ secrets.DEVI_PAGES_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Set DEVI_PAGES_TOKEN to a token that can write contents and Pages on ndodhendro/devi-money-manager."
+            exit 1
+          fi
+          echo "::add-mask::$TOKEN"
+
+          publish="$(mktemp -d)"
+          cp -a dist/. "$publish/"
+          touch "$publish/.nojekyll"
+          git -C "$publish" init
+          git -C "$publish" checkout -b gh-pages
+          git -C "$publish" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$publish" config user.name "github-actions[bot]"
+          git -C "$publish" add -A
+          git -C "$publish" commit -m "Deploy Devi Budget"
+          git -C "$publish" push --force "https://x-access-token:${TOKEN}@github.com/ndodhendro/devi-money-manager.git" HEAD:gh-pages
+
+          auth=("Authorization: Bearer ${TOKEN}" "Accept: application/vnd.github+json")
+          api="https://api.github.com/repos/ndodhendro/devi-money-manager/pages"
+          body='{"build_type":"legacy","source":{"branch":"gh-pages","path":"/"}}'
+          status="$(curl -sS -o /tmp/pages.json -w "%{http_code}" -H "${auth[0]}" -H "${auth[1]}" "$api")"
+          if [ "$status" = "404" ]; then
+            curl -fsS -X POST -H "${auth[0]}" -H "${auth[1]}" "$api" -d "$body"
+          else
+            curl -fsS -X PUT -H "${auth[0]}" -H "${auth[1]}" "$api" -d "$body"
+          fi

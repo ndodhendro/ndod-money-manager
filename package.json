@@ -1,10 +1,12 @@
 {
   "name": "ndod-money-manager",
   "private": true,
-  "version": "2.2.1",
+  "version": "2.2.2",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/apply-brand.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/apply-brand.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"

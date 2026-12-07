@@ -1,4 +1,4 @@
-import { APP_LOGO_URL } from '../lib/branding'
+import { APP_LOGO_URL, APP_NAME } from '../lib/branding'
 import { setStoredProfile } from '../lib/profile'
 import { OWNER_BADGE_CLASS, type Owner } from '../lib/types'
 
@@ -22,11 +22,11 @@ export function ProfilePicker({ onPicked }: ProfilePickerProps) {
       <div className="text-center">
         <img
           src={APP_LOGO_URL}
-          alt="Ndod Budget"
+          alt={APP_NAME}
           className="mx-auto h-[144px] w-[144px] object-contain"
         />
         <h1 className="mt-3 text-xl font-semibold text-neutral-900 dark:text-neutral-50">
-          Ndod Budget
+          {APP_NAME}
         </h1>
         <p className="mt-1 text-sm text-neutral-500">
           Who uses this phone?

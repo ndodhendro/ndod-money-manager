@@ -49,11 +49,12 @@ Buka `http://localhost:5173`. Untuk mencoba pengalaman "install ke home screen" 
 
 ### 4. Deploy ke GitHub Pages
 
-1. Push repo ini ke GitHub.
-2. Di **Settings > Pages**, set **Source** ke `GitHub Actions`.
-3. Di **Settings > Secrets and variables > Actions**, tambahkan secret `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, dan `VITE_HOUSEHOLD_PIN`.
-4. Push ke branch `main` — workflow [`deploy.yml`](.github/workflows/deploy.yml) otomatis build & deploy.
-5. Buka URL GitHub Pages dari Chrome/Samsung Internet di HP, lalu **Add to Home Screen** / **Install App**.
+Repo ini satu-satunya sumber. Workflow [`deploy.yml`](.github/workflows/deploy.yml) membangun dua kali saat `main` berubah.
+
+- **Ndod Budget** — https://ndodhendro.github.io/ndod-money-manager/ lewat GitHub Actions. Di **Settings > Pages**, Source tetap `GitHub Actions`. Secret: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_HOUSEHOLD_PIN`.
+- **Devi Budget** — https://ndodhendro.github.io/devi-money-manager/ lewat branch `gh-pages` di repo itu. Secret di repo sumber: `DEVI_VITE_SUPABASE_URL`, `DEVI_VITE_SUPABASE_PUBLISHABLE_KEY`, `DEVI_VITE_HOUSEHOLD_PIN`, dan `DEVI_PAGES_TOKEN` (isi Contents serta Pages di `devi-money-manager`). Judul Devi dan logonya (ikon PWA) di-set workflow, bukan di source.
+
+Buka URL dari Chrome/Samsung Internet di HP, lalu **Add to Home Screen** / **Install App**.
 
 ## Struktur Kode
 
